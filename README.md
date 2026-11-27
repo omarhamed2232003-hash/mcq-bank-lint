@@ -17,9 +17,32 @@ node bin/mcq-bank-lint.js path/to/bank.json
 ```bash
 mcq-bank-lint bank.json
 mcq-bank-lint bank.json --allow-intermediate math-alg-005,math-log-001 --allow-named chem-mole-005
+mcq-bank-lint bank.json --allow-file mcq-lint-allow.json
+mcq-bank-lint bank.json --format json
 ```
 
 Exit code is `0` when there are no errors, `1` when there are, `2` when the file cannot be read or the arguments are wrong. Warnings never fail the run.
+
+## Documented suppressions
+
+Some findings are the linter being wrong, not the bank. The common case is an explanation that solves for one variable and then states a second one, so the last number is not the answer: the key is right and the heuristic is not. Instead of a flag that hides the id everywhere, put the exception in a file with a reason:
+
+```json
+{
+  "allow": [
+    {
+      "id": "math-alg-005",
+      "check": "key-mismatch",
+      "reason": "the explanation solves for x (7) and then states y = 3, so 3 is the last number"
+    }
+  ]
+}
+```
+
+- `check` names one check (`key-mismatch`, `arithmetic`, `answer-not-stated`, `explanation`, `shape`, `duplicate-option`) or `*` for every check on that id.
+- `reason` is required. An entry without one is reported as an error, so a suppression always carries its justification into review.
+- An entry that suppresses nothing is reported as `unused-allowance`, so stale exceptions get cleaned up instead of quietly accumulating.
+- Suppressed findings are counted in the report (`suppressed: N`) and in the JSON output, so the run says what it hid.
 
 As a library:
 
@@ -28,7 +51,7 @@ import { lintBank, formatReport } from 'mcq-bank-lint';
 
 const result = lintBank(bank, { allowIntermediateFinal: ['math-alg-005'] });
 console.log(formatReport(result));
-// result: { errors, warnings, stats }
+// result: { errors, warnings, suppressed, stats }
 ```
 
 ## What it checks
@@ -55,8 +78,11 @@ Answer-key audit:
 - uses: omarhamed2232003-hash/mcq-bank-lint@main
   with:
     bank: data/questions.json
-    allow-intermediate: math-alg-005
+    allow-file: mcq-lint-allow.json
+    format: text
 ```
+
+The job fails on errors only, so warnings (an unstated numeric answer, an unused allowance) do not block a build.
 
 The action runs the same checks as the CLI and fails the job on any error. Pin it to a commit or tag once you rely on it; the repository is not tagged yet.
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0
+
+- Documented suppressions: `--allow-file` (or the `allow-file` action input) takes
+  a JSON list of `{ id, check, reason }` entries. The reason is required, an
+  entry that suppresses nothing is reported as `unused-allowance`, and the
+  report counts what was hidden.
+- `--format json` (or the `format` action input) emits errors, warnings,
+  suppressed count and stats as JSON, so another tool can read the result
+  instead of parsing text.
+- Library: `applyAllowance` is exported, and `lintBank` accepts `allow`.
+- Driven by a real case: running the linter against thanaweya-mcq-kit flagged
+  `math-alg-005`, where the explanation solves for x = 7 and then states y = 3.
+  The key is correct; the last-number heuristic is not, and it now has a place
+  to say so with a reason attached.
 ## 0.3.1
 
 - Refresh the real-bank example in the README: the bank is now 227 questions

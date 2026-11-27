@@ -16,6 +16,14 @@ inputs:
     description: Comma-separated question ids whose answer is a named constant.
     required: false
     default: ''
+  allow-file:
+    description: Path to a JSON file of documented suppressions (see README).
+    required: false
+    default: ''
+  format:
+    description: Output format, text or json.
+    required: false
+    default: text
 runs:
   using: composite
   steps:
@@ -25,8 +33,12 @@ runs:
         BANK: ${{ inputs.bank }}
         ALLOW_INTERMEDIATE: ${{ inputs.allow-intermediate }}
         ALLOW_NAMED: ${{ inputs.allow-named }}
+        ALLOW_FILE: ${{ inputs.allow-file }}
+        FORMAT: ${{ inputs.format }}
       run: |
         args=()
         if [ -n "$ALLOW_INTERMEDIATE" ]; then args+=(--allow-intermediate "$ALLOW_INTERMEDIATE"); fi
         if [ -n "$ALLOW_NAMED" ]; then args+=(--allow-named "$ALLOW_NAMED"); fi
+        if [ -n "$ALLOW_FILE" ]; then args+=(--allow-file "$ALLOW_FILE"); fi
+        if [ -n "$FORMAT" ]; then args+=(--format "$FORMAT"); fi
         node "$GITHUB_ACTION_PATH/bin/mcq-bank-lint.js" "$BANK" "${args[@]}"

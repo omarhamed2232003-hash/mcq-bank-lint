@@ -37,6 +37,10 @@ const problem = (severity, id, check, message) => ({ severity, id, check, messag
  *   explanation is an intermediate step, not the answer (documented per question).
  * @param {string[]} [options.allowNamedConstantAnswer] ids whose answer is a named
  *   constant stated in words rather than as a numeral.
+ * @param {object[]} [options.allow] documented suppressions, each
+ *   { id, check, reason }. `check` may be "*" to cover every check for that id.
+ *   A suppression with no reason is an error, and one that suppresses nothing
+ *   is reported as an unused allowance.
  * @returns {{errors: object[], warnings: object[], stats: object}}
  */
 export function lintBank(bank, options = {}) {
@@ -173,13 +177,61 @@ export function lintBank(bank, options = {}) {
     });
   });
 
-  return { errors, warnings, stats: { questions: questions.length, withNumericAnswer } };
+  return {
+    ...applyAllowance({ errors, warnings }, options.allow ?? []),
+    stats: { questions: questions.length, withNumericAnswer },
+  };
 }
 
-export function formatReport({ errors, warnings, stats }) {
+/**
+ * Drop the findings covered by documented suppressions.
+ *
+ * @param {{errors: object[], warnings: object[]}} findings
+ * @param {object[]} allow entries of { id, check, reason }
+ */
+export function applyAllowance(findings, allow) {
+  const errors = [...findings.errors];
+  const warnings = [...findings.warnings];
+  const entries = [];
+  const used = new Set();
+
+  allow.forEach((entry, position) => {
+    const id = typeof entry?.id === 'string' ? entry.id.trim() : '';
+    const check = typeof entry?.check === 'string' ? entry.check.trim() : '';
+    const reason = typeof entry?.reason === 'string' ? entry.reason.trim() : '';
+    if (id === '' || check === '' || reason === '') {
+      errors.push(problem('error', null, 'allow-file',
+        `allowance entry ${position} needs an id, a check and a non-empty reason`));
+      return;
+    }
+    entries.push({ id, check, reason });
+  });
+
+  const keep = (item) => {
+    const index = entries.findIndex((entry) => entry.id === item.id && (entry.check === item.check || entry.check === '*'));
+    if (index === -1) return true;
+    used.add(index);
+    return false;
+  };
+
+  const keptErrors = errors.filter(keep);
+  const keptWarnings = warnings.filter(keep);
+  const suppressed = errors.length + warnings.length - keptErrors.length - keptWarnings.length;
+
+  entries.forEach((entry, index) => {
+    if (used.has(index)) return;
+    keptWarnings.push(problem('warning', entry.id, 'unused-allowance',
+      `allowance for "${entry.check}" suppressed nothing; remove it`));
+  });
+
+  return { errors: keptErrors, warnings: keptWarnings, suppressed };
+}
+
+export function formatReport({ errors, warnings, stats, suppressed = 0 }) {
   const lines = [`questions: ${stats.questions} (${stats.withNumericAnswer} with a numeric answer)`];
   for (const item of errors) lines.push(`ERROR ${item.id ?? '-'} [${item.check}] ${item.message}`);
   for (const item of warnings) lines.push(`WARN  ${item.id ?? '-'} [${item.check}] ${item.message}`);
-  lines.push(`errors: ${errors.length}, warnings: ${warnings.length}`);
+  const tail = `errors: ${errors.length}, warnings: ${warnings.length}`;
+  lines.push(suppressed > 0 ? `${tail}, suppressed: ${suppressed}` : tail);
   return lines.join('\n');
 }
