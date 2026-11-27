@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+
+- README consistency: the trailing "MIT licensed" line became a License
+  section, with the scope stated plainly (no question content, no network
+  access). No code change.
 ## 0.4.0
 
 - Documented suppressions: `--allow-file` (or the `allow-file` action input) takes

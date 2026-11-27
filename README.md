@@ -113,4 +113,6 @@ npm test          # node --test, no dependencies
 npm run lint:example
 ```
 
-MIT licensed. No dependencies, no build step, no network access.
+## License
+
+MIT. No dependencies, no build step, no network access. The code was written for this repository; it ships no question content.
