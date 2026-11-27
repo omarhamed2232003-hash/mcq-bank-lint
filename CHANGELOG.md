@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2
+
+- Fixed: an allowance file whose object had no `allow` list was silently treated
+  as an empty allowance instead of being refused. It is a usage error now.
+- Tests 45/45: every shape check against a broken question, the CLI error paths
+  (missing bank, unreadable bank, bad allowance file) and the warning path.
 ## 0.5.1
 
 - `--version` and `--help` on the CLI, with one usage string used everywhere.

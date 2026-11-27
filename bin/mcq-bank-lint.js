@@ -59,7 +59,7 @@ let allow = [];
 const allowFile = value('--allow-file');
 if (allowFile) {
   const parsed = readJson(allowFile, 'allowance file');
-  allow = Array.isArray(parsed) ? parsed : (parsed?.allow ?? []);
+  allow = Array.isArray(parsed) ? parsed : parsed?.allow;
   if (!Array.isArray(allow)) {
     console.error(`allowance file ${allowFile} must be a list or an object with an "allow" list`);
     process.exit(2);
