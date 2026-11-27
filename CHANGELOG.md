@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.5
+
+- README: a short "Part of a set" section naming the three sibling tools.
 ## 0.5.4
 
 - README gains an "As a library" section documenting `lintBank`,

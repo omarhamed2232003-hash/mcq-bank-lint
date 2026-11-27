@@ -139,6 +139,16 @@ npm test          # node --test, no dependencies
 npm run lint:example
 ```
 
+## Part of a set
+
+Four small tools that share one question-bank format:
+
+- [thanaweya-mcq-kit](https://github.com/omarhamed2232003-hash/thanaweya-mcq-kit) — the engine and the 241-question sample bank this linter is tested against.
+- [mcq-bank-diff](https://github.com/omarhamed2232003-hash/mcq-bank-diff) — what changed between two versions of a bank.
+- [mcq-exam-paper](https://github.com/omarhamed2232003-hash/mcq-exam-paper) — a printable paper and key from the same bank.
+
+`docs/PIPELINE.md` in the engine repository shows how they compose.
+
 ## License
 
 MIT. No dependencies, no build step, no network access. The code was written for this repository; it ships no question content.
