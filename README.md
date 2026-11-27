@@ -88,15 +88,15 @@ The action runs the same checks as the CLI and fails the job on any error. Pin i
 
 ## Used on a real bank
 
-Run against the 227-question bank in `thanaweya-mcq-kit` (physics, chemistry, biology, maths, all original):
+Run against the 241-question bank in `thanaweya-mcq-kit` (physics, chemistry, biology, maths, all original), with no allowances:
 
 ```bash
-mcq-bank-lint sample-questions.json --allow-intermediate math-alg-005,math-log-001 --allow-named chem-mole-005
-# questions: 227 (144 with a numeric answer)
+mcq-bank-lint sample-questions.json
+# questions: 241 (155 with a numeric answer)
 # errors: 0, warnings: 0
 ```
 
-Those three ids are the documented exceptions in that repo: two explanations finish on an intermediate step, and one answer is Avogadro's number stated by name.
+Earlier runs needed three allowances there. Each one has since been fixed at the source rather than suppressed: two explanations that finished on an intermediate step were rewritten to state the asked value, and one answer that was only named (`عدد أفوجادرو`) now states the number. That is the outcome to aim for — the allowance list is for the cases you cannot fix, not the cases you have not looked at.
 
 ## Known limits
 

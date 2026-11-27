@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.2
+
+- `RELEASE_CHECKLIST.md`: what has to happen before the first tag, split into
+  before, at, and after, with the repository-specific gates underneath.
+- `docs/RELEASE_NOTES_DRAFT.md`: draft first-release notes for Omar to read
+  next to the README, including a plain "what it does not do" section. Draft
+  only: nothing is tagged or published.
+- README real-bank example refreshed: the bank is now 241 questions (155 with a
+  numeric answer) and runs with no allowances, because the three cases that
+  needed one were fixed at the source.
 ## 0.4.1
 
 - README consistency: the trailing "MIT licensed" line became a License
