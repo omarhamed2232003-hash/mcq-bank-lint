@@ -1,0 +1,32 @@
+name: MCQ bank lint
+description: Lint a multiple-choice question bank and audit its answer keys against the explanations.
+branding:
+  icon: check-square
+  color: purple
+inputs:
+  bank:
+    description: Path to the bank JSON file, relative to the repository root.
+    required: false
+    default: sample-questions.json
+  allow-intermediate:
+    description: Comma-separated question ids whose last "=" is an intermediate step.
+    required: false
+    default: ''
+  allow-named:
+    description: Comma-separated question ids whose answer is a named constant.
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Lint the bank
+      shell: bash
+      env:
+        BANK: ${{ inputs.bank }}
+        ALLOW_INTERMEDIATE: ${{ inputs.allow-intermediate }}
+        ALLOW_NAMED: ${{ inputs.allow-named }}
+      run: |
+        args=()
+        if [ -n "$ALLOW_INTERMEDIATE" ]; then args+=(--allow-intermediate "$ALLOW_INTERMEDIATE"); fi
+        if [ -n "$ALLOW_NAMED" ]; then args+=(--allow-named "$ALLOW_NAMED"); fi
+        node "$GITHUB_ACTION_PATH/bin/mcq-bank-lint.js" "$BANK" "${args[@]}"

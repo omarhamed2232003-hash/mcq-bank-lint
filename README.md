@@ -47,6 +47,17 @@ Answer-key audit:
 - **answer-not-stated** (warning): a numeric answer that never appears in its own explanation;
 - **explanation** (warning): a question with no explanation at all.
 
+## In CI
+
+```yaml
+- uses: omarhamed2232003-hash/mcq-bank-lint@main
+  with:
+    bank: data/questions.json
+    allow-intermediate: math-alg-005
+```
+
+The action runs the same checks as the CLI and fails the job on any error. Pin it to a commit or tag once you rely on it; the repository is not tagged yet.
+
 ## Used on a real bank
 
 Run against the 165-question bank in `thanaweya-mcq-kit` (physics, chemistry, biology, maths, all original):
