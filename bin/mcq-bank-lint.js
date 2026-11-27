@@ -2,9 +2,22 @@
 import { readFileSync } from 'node:fs';
 import { lintBank, formatReport } from '../src/lint.js';
 
+const usage = 'usage: mcq-bank-lint <bank.json> [--allow-intermediate id,id] [--allow-named id,id] [--allow-file allow.json] [--format text|json] [--max-warnings N]';
+
+const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+if (process.argv.includes('--version') || process.argv.includes('-v')) {
+  console.log(pkg.version);
+  process.exit(0);
+}
+
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+  console.log(usage);
+  process.exit(0);
+}
+
 const [, , file, ...flags] = process.argv;
 if (!file) {
-  console.error('usage: mcq-bank-lint <bank.json> [--allow-intermediate id,id] [--allow-named id,id] [--allow-file allow.json] [--format text|json] [--max-warnings N]');
+  console.error(usage);
   process.exit(2);
 }
 

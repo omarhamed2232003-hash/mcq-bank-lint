@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1
+
+- `--version` and `--help` on the CLI, with one usage string used everywhere.
+- `CONTRIBUTING.md`: how to add a check so it does not become over-eager, and
+  what to do with a false positive.
+- CI matrix now runs Node 20, 22 and 24. Tests 26/26.
 ## 0.5.0
 
 - `--max-warnings N`: warnings are still warnings by default, but a build can
