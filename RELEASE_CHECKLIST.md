@@ -26,4 +26,4 @@
 - [ ] The known-limits section is in the release notes, especially "it does not judge whether an answer is correct".
 - [ ] The real-bank example in the README matches the current thanaweya-mcq-kit bank: 241 questions, 0 errors, 0 warnings, no suppressions there now.
 - [ ] `action.yml` is unchanged in a way that would break a consumer's workflow, and the example workflow in the README still validates.
-- [ ] 19 tests pass, including the CLI exit-code tests and the suppression tests.
+- [ ] `npm test` passes, including the CLI exit-code tests and the suppression tests. The count in the CI log is the authority; do not write a number here.
