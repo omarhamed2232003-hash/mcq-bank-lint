@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Refresh the real-bank example in the README: the bank is now 227 questions
+  (144 with a numeric answer), still 0 errors and 0 warnings.
 ## 0.3.0
 
 - Support multi-answer questions (`type: "multi"` with `answerIndices`): shape

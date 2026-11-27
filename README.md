@@ -62,11 +62,11 @@ The action runs the same checks as the CLI and fails the job on any error. Pin i
 
 ## Used on a real bank
 
-Run against the 165-question bank in `thanaweya-mcq-kit` (physics, chemistry, biology, maths, all original):
+Run against the 227-question bank in `thanaweya-mcq-kit` (physics, chemistry, biology, maths, all original):
 
 ```bash
 mcq-bank-lint sample-questions.json --allow-intermediate math-alg-005,math-log-001 --allow-named chem-mole-005
-# questions: 165 (98 with a numeric answer)
+# questions: 227 (144 with a numeric answer)
 # errors: 0, warnings: 0
 ```
 
