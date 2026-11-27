@@ -4,7 +4,7 @@ import { lintBank, formatReport } from '../src/lint.js';
 
 const [, , file, ...flags] = process.argv;
 if (!file) {
-  console.error('usage: mcq-bank-lint <bank.json> [--allow-intermediate id,id] [--allow-named id,id] [--allow-file allow.json] [--format text|json]');
+  console.error('usage: mcq-bank-lint <bank.json> [--allow-intermediate id,id] [--allow-named id,id] [--allow-file allow.json] [--format text|json] [--max-warnings N]');
   process.exit(2);
 }
 
@@ -20,6 +20,12 @@ const value = (name) => {
 };
 
 const format = value('--format') ?? 'text';
+const maxWarningsRaw = value('--max-warnings');
+if (maxWarningsRaw !== undefined && !/^\d+$/.test(maxWarningsRaw)) {
+  console.error(`--max-warnings must be a whole number, got ${maxWarningsRaw}`);
+  process.exit(2);
+}
+const maxWarnings = maxWarningsRaw === undefined ? null : Number(maxWarningsRaw);
 if (format !== 'text' && format !== 'json') {
   console.error(`unknown --format ${format}; use text or json`);
   process.exit(2);
@@ -63,4 +69,9 @@ if (format === 'json') {
 } else {
   console.log(formatReport(result));
 }
-process.exit(result.errors.length > 0 ? 1 : 0);
+if (result.errors.length > 0) process.exit(1);
+if (maxWarnings !== null && result.warnings.length > maxWarnings) {
+  console.error(`warnings ${result.warnings.length} exceed --max-warnings ${maxWarnings}`);
+  process.exit(1);
+}
+process.exit(0);

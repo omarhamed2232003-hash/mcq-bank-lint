@@ -23,6 +23,16 @@ mcq-bank-lint bank.json --format json
 
 Exit code is `0` when there are no errors, `1` when there are, `2` when the file cannot be read or the arguments are wrong. Warnings never fail the run.
 
+## Warnings as a gate
+
+An unstated numeric answer is a warning, not an error, so by default it does not fail a build. `--max-warnings N` changes that:
+
+```bash
+mcq-bank-lint bank.json --max-warnings 0
+```
+
+Exit codes: `0` clean or within the budget, `1` an error or more warnings than allowed, `2` bad usage.
+
 ## Documented suppressions
 
 Some findings are the linter being wrong, not the bank. The common case is an explanation that solves for one variable and then states a second one, so the last number is not the answer: the key is right and the heuristic is not. Instead of a flag that hides the id everywhere, put the exception in a file with a reason:

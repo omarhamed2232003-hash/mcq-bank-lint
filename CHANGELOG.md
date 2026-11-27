@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+- `--max-warnings N`: warnings are still warnings by default, but a build can
+  now fail on more than a budget of them. A non-numeric budget is a usage
+  error. Exit codes are documented in the README: 0 within budget, 1 an error
+  or too many warnings, 2 bad usage.
+- Tests 24/24, including a bank that warns and one that does not.
 ## 0.4.2
 
 - `RELEASE_CHECKLIST.md`: what has to happen before the first tag, split into
