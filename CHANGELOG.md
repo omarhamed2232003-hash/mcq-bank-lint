@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.3
+
+- `test/docs-links.test.js`: every relative link in the documentation must point
+  at a file that exists. Tests 46/46.
 ## 0.5.2
 
 - Fixed: an allowance file whose object had no `allow` list was silently treated
