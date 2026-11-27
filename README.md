@@ -47,6 +47,18 @@ Answer-key audit:
 - **answer-not-stated** (warning): a numeric answer that never appears in its own explanation;
 - **explanation** (warning): a question with no explanation at all.
 
+## Used on a real bank
+
+Run against the 165-question bank in `thanaweya-mcq-kit` (physics, chemistry, biology, maths, all original):
+
+```bash
+mcq-bank-lint sample-questions.json --allow-intermediate math-alg-005,math-log-001 --allow-named chem-mole-005
+# questions: 165 (98 with a numeric answer)
+# errors: 0, warnings: 0
+```
+
+Those three ids are the documented exceptions in that repo: two explanations finish on an intermediate step, and one answer is Avogadro's number stated by name.
+
 ## Known limits
 
 - The audit reads the numbers an explanation shows. An explanation that only paraphrases its answer in words cannot be checked mechanically; the question gets a warning if its answer is numeric and absent, and nothing otherwise.
