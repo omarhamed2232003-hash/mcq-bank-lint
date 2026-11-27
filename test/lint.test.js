@@ -52,3 +52,34 @@ test('normalise folds Arabic separators, fractions and superscripts', () => {
   assert.equal(normalise('½'), '0.5');
   assert.equal(normalise('10²³'), '10^2^3');
 });
+
+const multi = {
+  id: 'phy-multi-1',
+  type: 'multi',
+  stem: 'أي من التالي وحدة أساسية؟',
+  options: ['المتر', 'الكيلوجرام', 'النيوتن', 'الثانية'],
+  answerIndices: [0, 1, 3],
+  explanation: 'المتر والكيلوجرام والثانية وحدات أساسية، والنيوتن وحدة مشتقة.',
+};
+
+test('multi-answer questions are linted on their own shape', () => {
+  assert.deepEqual(lintBank(bank([multi])).errors, []);
+  assert.ok(lintBank(bank([{ ...multi, answerIndex: 0 }])).errors.some((item) => item.message.includes('answerIndices')));
+  assert.ok(lintBank(bank([{ ...multi, answerIndices: [0] }])).errors.some((item) => item.message.includes('at least two')));
+  assert.ok(lintBank(bank([{ ...multi, answerIndices: [0, 0, 1] }])).errors.some((item) => item.message.includes('repeats')));
+  assert.ok(lintBank(bank([{ ...multi, answerIndices: [0, 1, 9] }])).errors.some((item) => item.message.includes('outside')));
+  assert.ok(lintBank(bank([{ ...multi, answerIndices: [0, 1, 2, 3] }])).errors.some((item) => item.message.includes('wrong option')));
+});
+
+test('a multi question whose explanation ends on a wrong option is caught', () => {
+  const broken = {
+    id: 'math-multi-1',
+    type: 'multi',
+    stem: 'أي من الأعداد أولي؟',
+    options: ['2', '4', '7', '9'],
+    answerIndices: [0, 2],
+    explanation: '2 و7 عددان أوليان، والنتيجة = 4.',
+  };
+  const result = lintBank(bank([broken]));
+  assert.ok(result.errors.some((item) => item.check === 'key-mismatch'));
+});

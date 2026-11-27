@@ -37,7 +37,9 @@ Shape:
 
 - `bank.questions` is an array, every question has a unique string `id`;
 - stem and options are non-empty strings, at least two options;
-- `answerIndex` is an integer inside the options range;
+- `answerIndex` is an integer inside the options range (single-answer), or
+  `answerIndices` lists two or more distinct correct options with at least one
+  wrong option left over (multi-answer);
 - no two options are the same answer.
 
 Answer-key audit:

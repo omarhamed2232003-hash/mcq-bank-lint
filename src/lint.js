@@ -88,12 +88,44 @@ export function lintBank(bank, options = {}) {
       }
     });
 
-    if (!Number.isInteger(question.answerIndex) || question.answerIndex < 0 || question.answerIndex >= question.options.length) {
-      errors.push(problem('error', id, 'shape', 'answerIndex is missing or out of range'));
+    const type = question.type ?? 'single';
+    if (type !== 'single' && type !== 'multi') {
+      errors.push(problem('error', id, 'shape', 'type must be "single" or "multi"'));
       return;
     }
 
-    const marked = question.options[question.answerIndex];
+    let correctIndices;
+    if (type === 'multi') {
+      if (question.answerIndex !== undefined) {
+        errors.push(problem('error', id, 'shape', 'a multi question must use answerIndices, not answerIndex'));
+      }
+      const indices = question.answerIndices;
+      if (!Array.isArray(indices) || indices.length < 2) {
+        errors.push(problem('error', id, 'shape', 'answerIndices must list at least two correct options'));
+        return;
+      }
+      if (indices.some((value) => !Number.isInteger(value) || value < 0 || value >= question.options.length)) {
+        errors.push(problem('error', id, 'shape', 'answerIndices contains an index outside the options list'));
+        return;
+      }
+      if (new Set(indices).size !== indices.length) {
+        errors.push(problem('error', id, 'shape', 'answerIndices repeats an option'));
+        return;
+      }
+      if (question.options.length <= indices.length) {
+        errors.push(problem('error', id, 'shape', 'a multi question needs at least one wrong option'));
+        return;
+      }
+      correctIndices = [...indices].sort((left, right) => left - right);
+    } else {
+      if (!Number.isInteger(question.answerIndex) || question.answerIndex < 0 || question.answerIndex >= question.options.length) {
+        errors.push(problem('error', id, 'shape', 'answerIndex is missing or out of range'));
+        return;
+      }
+      correctIndices = [question.answerIndex];
+    }
+
+    const marked = correctIndices.map((index) => question.options[index]).join(' / ');
     const explanation = typeof question.explanation === 'string' ? question.explanation : '';
 
     if (explanation.trim() === '') {
@@ -111,9 +143,9 @@ export function lintBank(bank, options = {}) {
         const matching = question.options
           .map((option, index) => (numbersIn(option).includes(finalNumber) ? index : -1))
           .filter((index) => index >= 0);
-        if (matching.length === 1 && matching[0] !== question.answerIndex) {
+        if (matching.length === 1 && !correctIndices.includes(matching[0])) {
           errors.push(problem('error', id, 'key-mismatch',
-            `explanation finishes at ${finalNumber} (option ${matching[0]}) but the key is ${question.answerIndex}`));
+            `explanation finishes at ${finalNumber} (option ${matching[0]}) but the key is ${correctIndices.join(', ')}`));
         }
       }
     }
@@ -129,14 +161,16 @@ export function lintBank(bank, options = {}) {
       }
     }
 
-    const markedNumbers = numbersIn(marked);
-    if (markedNumbers.length > 0) {
+    correctIndices.forEach((index) => {
+      const option = question.options[index];
+      const markedNumbers = numbersIn(option);
+      if (markedNumbers.length === 0) return;
       withNumericAnswer += 1;
       if (!allowNamed.has(question.id) && !markedNumbers.some((value) => explanationNumbers.includes(value))) {
         warnings.push(problem('warning', id, 'answer-not-stated',
-          `marked answer "${marked}" is never stated in the explanation`));
+          `marked answer "${option}" is never stated in the explanation`));
       }
-    }
+    });
   });
 
   return { errors, warnings, stats: { questions: questions.length, withNumericAnswer } };
