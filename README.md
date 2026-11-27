@@ -23,6 +23,22 @@ mcq-bank-lint bank.json --format json
 
 Exit code is `0` when there are no errors, `1` when there are, `2` when the file cannot be read or the arguments are wrong. Warnings never fail the run.
 
+## As a library
+
+```js
+import { lintBank, applyAllowance, formatReport, normalise } from 'mcq-bank-lint';
+
+const result = lintBank(bank, { allow: [{ id: 'math-alg-005', check: 'answer-not-stated', reason: 'states the value of the second variable' }] });
+console.log(formatReport(result));   // the same text the CLI prints
+```
+
+| Export | What it does |
+|---|---|
+| `lintBank(bank, options)` | Runs every check; returns `{ errors, warnings, suppressed, stats }`. |
+| `applyAllowance(findings, allow)` | Drops the findings a documented suppression covers and counts what it hid. Exported so another tool can reuse the suppression format. |
+| `formatReport(result)` | The text report, identical to the CLI output. |
+| `normalise(text)` | The number and separator folding the audit uses. Exported so a test can pin its behaviour; not part of the stable surface. |
+
 ## Warnings as a gate
 
 An unstated numeric answer is a warning, not an error, so by default it does not fail a build. `--max-warnings N` changes that:

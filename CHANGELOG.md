@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.4
+
+- README gains an "As a library" section documenting `lintBank`,
+  `applyAllowance`, `formatReport` and `normalise`; `numbersIn` is internal now
+  instead of accidentally exported.
+- `test/readme-covers-api.test.js` keeps the README and the exports in step.
 ## 0.5.3
 
 - `test/docs-links.test.js`: every relative link in the documentation must point

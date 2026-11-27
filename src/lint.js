@@ -21,7 +21,7 @@ export const normalise = (text) => String(text ?? '')
   .replace(/¾/g, '0.75')
   .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, (digit) => SUPERSCRIPTS[digit]);
 
-export const numbersIn = (text) => (normalise(text).match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+const numbersIn = (text) => (normalise(text).match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
 
 const evaluate = (expression) => {
   const clean = expression.replace(/÷/g, '/').replace(/×/g, '*').replace(/[^0-9+*/. -]/g, '');
