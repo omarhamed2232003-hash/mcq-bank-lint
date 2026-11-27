@@ -1,0 +1,65 @@
+# mcq-bank-lint
+
+A zero-dependency linter for multiple-choice question banks. It checks the shape of a bank and, more importantly, audits each marked answer against the question's own explanation.
+
+The second part is the reason this exists. When a key points one option off, the explanation still reads correctly and a student has no way to notice. That bug is invisible to review by reading; it shows up the moment you compare the key with the numbers the explanation computes.
+
+## Install
+
+```bash
+npm install -g mcq-bank-lint
+# or run it straight from a checkout
+node bin/mcq-bank-lint.js path/to/bank.json
+```
+
+## Use
+
+```bash
+mcq-bank-lint bank.json
+mcq-bank-lint bank.json --allow-intermediate math-alg-005,math-log-001 --allow-named chem-mole-005
+```
+
+Exit code is `0` when there are no errors, `1` when there are, `2` when the file cannot be read or the arguments are wrong. Warnings never fail the run.
+
+As a library:
+
+```js
+import { lintBank, formatReport } from 'mcq-bank-lint';
+
+const result = lintBank(bank, { allowIntermediateFinal: ['math-alg-005'] });
+console.log(formatReport(result));
+// result: { errors, warnings, stats }
+```
+
+## What it checks
+
+Shape:
+
+- `bank.questions` is an array, every question has a unique string `id`;
+- stem and options are non-empty strings, at least two options;
+- `answerIndex` is an integer inside the options range;
+- no two options are the same answer.
+
+Answer-key audit:
+
+- **key-mismatch**: when the explanation finishes on a value and exactly one option carries that value, that option must be the marked answer;
+- **arithmetic**: the final arithmetic step an explanation shows must recompute (`15 ÷ 5 = 3` fails if it says 4);
+- **answer-not-stated** (warning): a numeric answer that never appears in its own explanation;
+- **explanation** (warning): a question with no explanation at all.
+
+## Known limits
+
+- The audit reads the numbers an explanation shows. An explanation that only paraphrases its answer in words cannot be checked mechanically; the question gets a warning if its answer is numeric and absent, and nothing otherwise.
+- A question whose last `=` is an intermediate step (`2س = 14، إذن س = 7، ومنها ص = 3`) needs `--allow-intermediate <id>`. List each id with a reason in your own repo; the tool will not guess which variable the question asks about.
+- An answer that is a named constant (`عدد أفوجادرو`) needs `--allow-named <id>`.
+- Arithmetic is evaluated only for chains of plain numbers joined by `+ - × ÷ /`. Expressions with parentheses, powers or variables are skipped rather than guessed at.
+- It does not judge whether an answer is scientifically correct. It checks that the key agrees with the explanation; someone still has to read the explanations.
+
+## Tests
+
+```bash
+npm test          # node --test, no dependencies
+npm run lint:example
+```
+
+MIT licensed. No dependencies, no build step, no network access.

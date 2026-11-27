@@ -1,0 +1,23 @@
+{
+  "name": "mcq-bank-lint",
+  "version": "0.1.0",
+  "description": "Zero-dependency linter for multiple-choice question banks: schema checks plus an answer-key audit that compares each marked answer with its own explanation.",
+  "type": "module",
+  "license": "MIT",
+  "main": "src/lint.js",
+  "exports": {
+    ".": "./src/lint.js"
+  },
+  "files": ["src", "bin", "README.md", "LICENSE"],
+  "bin": {
+    "mcq-bank-lint": "bin/mcq-bank-lint.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint:example": "node bin/mcq-bank-lint.js test/fixtures/bank.json"
+  },
+  "keywords": ["mcq", "quiz", "linter", "question-bank", "answer-key", "zero-dependencies"],
+  "engines": {
+    "node": ">=18"
+  }
+}

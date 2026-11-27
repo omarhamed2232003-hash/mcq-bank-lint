@@ -1,0 +1,151 @@
+/**
+ * Lint a multiple-choice question bank.
+ *
+ * Two families of checks:
+ *  - shape: ids, options, index range, empty text;
+ *  - answer-key audit: the marked answer must agree with the question's own
+ *    explanation. A key that points one option off is invisible to a reader
+ *    when the explanation is right, so it is checked mechanically.
+ *
+ * The audit is deliberately conservative: it reports a problem only when the
+ * evidence is unambiguous, and it never guesses.
+ */
+
+const SUPERSCRIPTS = { '⁰': '^0', '¹': '^1', '²': '^2', '³': '^3', '⁴': '^4', '⁵': '^5', '⁶': '^6', '⁷': '^7', '⁸': '^8', '⁹': '^9' };
+
+export const normalise = (text) => String(text ?? '')
+  .replace(/[٬,]/g, '')
+  .replace(/٫/g, '.')
+  .replace(/½/g, '0.5')
+  .replace(/¼/g, '0.25')
+  .replace(/¾/g, '0.75')
+  .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, (digit) => SUPERSCRIPTS[digit]);
+
+export const numbersIn = (text) => (normalise(text).match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+
+const evaluate = (expression) => {
+  const clean = expression.replace(/÷/g, '/').replace(/×/g, '*').replace(/[^0-9+*/. -]/g, '');
+  return Function(`"use strict"; return (${clean});`)();
+};
+
+const problem = (severity, id, check, message) => ({ severity, id, check, message });
+
+/**
+ * @param {object} bank parsed bank JSON: { questions: [...] }
+ * @param {object} [options]
+ * @param {string[]} [options.allowIntermediateFinal] ids where the last "=" in the
+ *   explanation is an intermediate step, not the answer (documented per question).
+ * @param {string[]} [options.allowNamedConstantAnswer] ids whose answer is a named
+ *   constant stated in words rather than as a numeral.
+ * @returns {{errors: object[], warnings: object[], stats: object}}
+ */
+export function lintBank(bank, options = {}) {
+  const allowIntermediate = new Set(options.allowIntermediateFinal ?? []);
+  const allowNamed = new Set(options.allowNamedConstantAnswer ?? []);
+  const errors = [];
+  const warnings = [];
+
+  if (!Array.isArray(bank?.questions)) {
+    errors.push(problem('error', null, 'shape', 'bank.questions must be an array'));
+    return { errors, warnings, stats: { questions: 0, withNumericAnswer: 0 } };
+  }
+
+  const questions = bank.questions;
+  const seenIds = new Set();
+  let withNumericAnswer = 0;
+
+  questions.forEach((question, position) => {
+    const id = question?.id ?? `#${position}`;
+
+    if (!question?.id || typeof question.id !== 'string') {
+      errors.push(problem('error', id, 'shape', 'question has no string id'));
+    } else if (seenIds.has(question.id)) {
+      errors.push(problem('error', id, 'shape', 'duplicate question id'));
+    } else {
+      seenIds.add(question.id);
+    }
+
+    if (typeof question?.stem !== 'string' || question.stem.trim() === '') {
+      errors.push(problem('error', id, 'shape', 'empty stem'));
+    }
+    if (!Array.isArray(question?.options) || question.options.length < 2) {
+      errors.push(problem('error', id, 'shape', 'fewer than two options'));
+      return;
+    }
+    question.options.forEach((option, index) => {
+      if (typeof option !== 'string' || option.trim() === '') {
+        errors.push(problem('error', id, 'shape', `option ${index} is empty`));
+      }
+    });
+
+    const optionKeys = new Map();
+    question.options.forEach((option, index) => {
+      const key = normalise(option).replace(/\s+/g, ' ').trim();
+      if (optionKeys.has(key)) {
+        errors.push(problem('error', id, 'duplicate-option', `options ${optionKeys.get(key)} and ${index} are identical`));
+      } else {
+        optionKeys.set(key, index);
+      }
+    });
+
+    if (!Number.isInteger(question.answerIndex) || question.answerIndex < 0 || question.answerIndex >= question.options.length) {
+      errors.push(problem('error', id, 'shape', 'answerIndex is missing or out of range'));
+      return;
+    }
+
+    const marked = question.options[question.answerIndex];
+    const explanation = typeof question.explanation === 'string' ? question.explanation : '';
+
+    if (explanation.trim() === '') {
+      warnings.push(problem('warning', id, 'explanation', 'no explanation, so the key cannot be audited'));
+      return;
+    }
+
+    const normalisedExplanation = normalise(explanation);
+    const computed = [...normalisedExplanation.matchAll(/=\s*(\d+(?:\.\d+)?)/g)].map((match) => Number(match[1]));
+    const explanationNumbers = numbersIn(normalisedExplanation);
+
+    if (computed.length > 0 && explanationNumbers.length > 0 && !allowIntermediate.has(question.id)) {
+      const finalNumber = explanationNumbers[explanationNumbers.length - 1];
+      if (computed[computed.length - 1] === finalNumber) {
+        const matching = question.options
+          .map((option, index) => (numbersIn(option).includes(finalNumber) ? index : -1))
+          .filter((index) => index >= 0);
+        if (matching.length === 1 && matching[0] !== question.answerIndex) {
+          errors.push(problem('error', id, 'key-mismatch',
+            `explanation finishes at ${finalNumber} (option ${matching[0]}) but the key is ${question.answerIndex}`));
+        }
+      }
+    }
+
+    const steps = [...normalisedExplanation.matchAll(/(\d+(?:\.\d+)?(?:\s*[×*+÷/-]\s*\d+(?:\.\d+)?)+)\s*=\s*(\d+(?:\.\d+)?(?:\/\d+)?)/g)];
+    for (const step of steps.slice(-1)) {
+      const [, expression, stated] = step;
+      const trailing = explanationNumbers[explanationNumbers.length - 1];
+      if (evaluate(stated) !== trailing) continue;
+      const value = evaluate(expression);
+      if (Math.abs(value - evaluate(stated)) > 0.01) {
+        errors.push(problem('error', id, 'arithmetic', `"${expression}" is stated as ${stated}, but it equals ${value}`));
+      }
+    }
+
+    const markedNumbers = numbersIn(marked);
+    if (markedNumbers.length > 0) {
+      withNumericAnswer += 1;
+      if (!allowNamed.has(question.id) && !markedNumbers.some((value) => explanationNumbers.includes(value))) {
+        warnings.push(problem('warning', id, 'answer-not-stated',
+          `marked answer "${marked}" is never stated in the explanation`));
+      }
+    }
+  });
+
+  return { errors, warnings, stats: { questions: questions.length, withNumericAnswer } };
+}
+
+export function formatReport({ errors, warnings, stats }) {
+  const lines = [`questions: ${stats.questions} (${stats.withNumericAnswer} with a numeric answer)`];
+  for (const item of errors) lines.push(`ERROR ${item.id ?? '-'} [${item.check}] ${item.message}`);
+  for (const item of warnings) lines.push(`WARN  ${item.id ?? '-'} [${item.check}] ${item.message}`);
+  lines.push(`errors: ${errors.length}, warnings: ${warnings.length}`);
+  return lines.join('\n');
+}

@@ -1,0 +1,29 @@
+{
+  "title": "Example bank",
+  "questions": [
+    {
+      "id": "ex-1",
+      "stem": "ما ناتج 7 × 6؟",
+      "options": [
+        "42",
+        "36",
+        "48",
+        "13"
+      ],
+      "answerIndex": 0,
+      "explanation": "7 × 6 = 42."
+    },
+    {
+      "id": "ex-2",
+      "stem": "ما عاصمة مصر؟",
+      "options": [
+        "القاهرة",
+        "الإسكندرية",
+        "أسوان",
+        "طنطا"
+      ],
+      "answerIndex": 0,
+      "explanation": "القاهرة هي عاصمة مصر."
+    }
+  ]
+}
