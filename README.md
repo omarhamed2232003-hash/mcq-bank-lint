@@ -1,5 +1,7 @@
 # mcq-bank-lint
 
+**Where this stands:** [STATUS.md](STATUS.md) — what is verified, who reviewed it, and what is not verified yet.
+
 A zero-dependency linter for multiple-choice question banks. It checks the shape of a bank and, more importantly, audits each marked answer against the question's own explanation.
 
 The second part is the reason this exists. When a key points one option off, the explanation still reads correctly and a student has no way to notice. That bug is invisible to review by reading; it shows up the moment you compare the key with the numbers the explanation computes.
