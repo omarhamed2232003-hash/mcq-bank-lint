@@ -1,11 +1,11 @@
 # Where this stands
 
-As of 28 November 2026. Version 0.5.7. **No tag, no release, no visibility change.**
+As of 28 November 2026. Version 0.5.8. **No tag, no release, no visibility change.**
 
 ## Verified, and how
 
 - The suite passes locally and in CI on Node 20, 22 and 24 (CI run 46084597029 on commit dede1dd0). The CI log carries the count.
-- The audit runs against a real bank, not a fixture, and the example in the README is executed by a test so the documented command cannot rot.
+- The audit runs against a real bank, not a fixture, and a test fails if an exported function is missing from the README.
 - Exit codes are tested, because this tool is meant to sit in CI and a wrong exit code silently passes a bad bank.
 - Documented suppressions are tested both ways: an unused suppression is reported, and a suppression without a reason is rejected.
 
