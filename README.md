@@ -141,6 +141,10 @@ npm test          # node --test, no dependencies
 npm run lint:example
 ```
 
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md). A new rule needs a failing fixture that shows the mistake it catches and a test that pins the message, because the message is what a reader sees in CI.
+
 ## Part of a set
 
 Four small tools that share one question-bank format:

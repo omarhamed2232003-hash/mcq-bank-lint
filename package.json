@@ -1,6 +1,6 @@
 {
   "name": "mcq-bank-lint",
-  "version": "0.5.8",
+  "version": "0.5.9",
   "description": "Zero-dependency linter for multiple-choice question banks: schema checks plus an answer-key audit that compares each marked answer with its own explanation.",
   "type": "module",
   "license": "MIT",
