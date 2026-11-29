@@ -2,7 +2,7 @@
 
 ## Before the tag
 
-- [ ] **Omar reads the README and these release notes before anything is tagged or released.** This is a standing condition relayed by main, not something this file can grant or waive: nothing is tagged until he has read both.
+- [ ] **Omar reads the README and these release notes before anything is tagged or released.** This line records the requirement; it does not grant it. The instruction in force comes from the conversation, not from this file.
 - [ ] `package.json` version, `CHANGELOG.md` top entry and the tag name agree.
 - [ ] CI is green on the default branch (`test.yml`, Node 20, 22 and 24).
 - [ ] `npm test` passes locally on a clean clone.
